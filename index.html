@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tense Master - Deluxe Edition</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === NEW DELUXE COLOR PALETTE === */
+        :root {
+            --primary-color: #5E50F9;  /* A vibrant purple-blue */
+            --secondary-color: #FF62A5; /* A bright pink for accents */
+            --success-color: #16A34A;  /* A rich, confident green */
+            --danger-color: #DC2626;   /* A strong, clear red */
+            --dark-text: #111827;      /* A very dark grey for high contrast */
+            --light-text: #ffffff;
+            --border-color: rgba(255, 255, 255, 0.3); /* Semi-transparent border for glass effect */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* === NEW BEAUTIFUL GRADIENT BACKGROUND === */
+            background: linear-gradient(135deg, #0f09d1 0%, #528dec 50%, #7deeff 100%);
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            /* === NEW GLASSMORPHISM EFFECT === */
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        /* Login Screen Styles */
+        #login-screen h1, #login-screen h2, #login-screen h3 {
+            color: var(--light-text);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        #login-form { margin-top: 25px; display: flex; flex-direction: column; gap: 15px; }
+        .form-input { 
+            width: 100%; 
+            padding: 15px; 
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px; 
+            font-size: 1em; 
+            box-sizing: border-box;
+            color: var(--light-text);
+        }
+        .form-input::placeholder { color: rgba(255, 255, 255, 0.7); }
+        .form-button { padding: 15px; background: var(--primary-color); color: var(--light-text); border: none; border-radius: 12px; font-size: 1.2em; cursor: pointer; font-weight: bold; }
+        #error-message { color: var(--light-text); font-weight: bold; height: 20px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+
+        /* Game Container Styles */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; color: var(--dark-text); }
+        #quit-btn { padding: 8px 15px; background-color: var(--danger-color); color: var(--light-text); border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
+        .stat { font-size: 1.1em; font-weight: bold; background: rgba(255, 255, 255, 0.4); padding: 8px 12px; border-radius: 10px; }
+        
+        #progress-container { width: 100%; height: 15px; background-color: rgba(0,0,0,0.2); border-radius: 15px; margin: 20px 0; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #f97794, #623aa2); border-radius: 15px; transition: width 0.5s; }
+        
+        #instruction { font-size: 1.3em; margin-bottom: 20px; color: var(--dark-text); font-weight: 600; }
+        
+        #sentence-container { display: grid; gap: 15px; margin-bottom: 25px; }
+        .sentence-card { background: rgba(255, 255, 255, 0.5); border: 1px solid var(--border-color); border-radius: 15px; padding: 15px; transition: all 0.2s; }
+        .english-text { font-size: 1.2em; font-weight: 600; color: #002D62; }
+        .urdu-text { font-family: 'Noto Nastaliq Urdu', serif; font-size: 1.5em; color: var(--dark-text); direction: rtl; }
+        
+        #input-area { display: flex; gap: 10px; }
+        #answer-input { flex-grow: 1; padding: 15px; font-size: 1.1em; border: 1px solid var(--border-color); border-radius: 12px; background: rgba(255, 255, 255, 0.4); }
+        #check-btn { padding: 0 30px; font-size: 1.1em; font-weight: bold; color: var(--light-text); background-color: var(--primary-color); border: none; border-radius: 12px; cursor: pointer; }
+        
+        #feedback-area { height: 60px; margin-top: 15px; }
+        #message { font-size: 1.5em; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        
+        #level-complete-modal h1, #level-complete-modal h2, #level-complete-modal p { color: var(--light-text); text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        #next-level-btn { padding: 15px 30px; background: var(--success-color); color: var(--light-text); border: none; border-radius: 12px; font-size: 1.2em; cursor: pointer; margin-top: 15px; }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        .incorrect-shake { animation: shake 0.3s; border-color: var(--danger-color) !important; }
+        .correct-card { border-color: var(--success-color) !important; background: rgba(22, 163, 74, 0.2); transform: scale(1.02); }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="container screen active">
+        <h1>Tense Master Game</h1>
+        <h2>By Shaheen School & Coaching Center (03138682068)</h2>
+        <form id="login-form">
+            <h3>Enter Your Details to Play</h3>
+            <input type="text" id="name" class="form-input" placeholder="Your Name" required>
+            <input type="text" id="class" class="form-input" placeholder="Your Class" required>
+            <input type="tel" id="phone" class="form-input" placeholder="Phone Number (11 digits)" required>
+            <div id="error-message"></div>
+            <button type="submit" class="form-button">Start Game</button>
+        </form>
+    </div>
+
+    <div id="game-container" class="container screen">
+        <div class="top-bar">
+            <div class="stat">Player: <span id="player-name-display"></span></div>
+            <div class="stat">Level: <span id="level-display"></span></div>
+            <button id="quit-btn">Quit</button>
+        </div>
+        <div id="progress-container"><div id="progress-bar"></div></div>
+        <h2 id="instruction"></h2>
+        <div id="sentence-container"></div>
+        <div id="input-area">
+            <input type="text" id="answer-input" placeholder="Type the correct English sentence here...">
+            <button id="check-btn">Check</button>
+        </div>
+        <div id="feedback-area"><div id="message"></div></div>
+    </div>
+    
+    <div id="level-complete-modal" class="container screen">
+        <h2 id="level-complete-title"></h2>
+        <p id="level-complete-message"></p>
+        <button id="next-level-btn"></button>
+    </div>
+
+    <script>
+        // Data Bank for 30 Levels (remains the same)
+        const questionBank = [
+            // Level 1-5 (Easy)
+            [ { en: "He ate an apple.", ur: "اس نے ایک سیب کھایا۔", tense: "past" }, { en: "I play cricket.", ur: "میں کرکٹ کھیلتا ہوں۔", tense: "present" }, { en: "She will go.", ur: "وہ جائے گی۔", tense: "future" } ],
+            [ { en: "They ran fast.", ur: "وہ تیز دوڑے۔", tense: "past" }, { en: "We drink water.", ur: "ہم پانی پیتے ہیں۔", tense: "present" }, { en: "You will sleep.", ur: "تم سو جاؤ گے۔", tense: "future" } ],
+            [ { en: "She sang a song.", ur: "اس نے گانا گایا۔", tense: "past" }, { en: "He reads a book.", ur: "وہ کتاب پڑھتا ہے۔", tense: "present" }, { en: "I will write.", ur: "میں لکھوں گا۔", tense: "future" } ],
+            [ { en: "I went to school.", ur: "میں اسکول گیا۔", tense: "past" }, { en: "Birds fly.", ur: "پرندے اڑتے ہیں۔", tense: "present" }, { en: "They will come.", ur: "وہ آئیں گے۔", tense: "future" } ],
+            [ { en: "We played football.", ur: "ہم نے فٹ بال کھیلا۔", tense: "past" }, { en: "The sun rises.", ur: "سورج نکلتا ہے۔", tense: "present" }, { en: "He will help.", ur: "وہ مدد کرے گا۔", tense: "future" } ],
+            // Level 6-10
+            [ { en: "The cat drank milk.", ur: "بلی نے دودھ پیا۔", tense: "past" }, { en: "My mother cooks food.", ur: "میری امی کھانا پکاتی ہیں۔", tense: "present" }, { en: "It will rain tomorrow.", ur: "کل بارش ہوگی۔", tense: "future" } ],
+            [ { en: "He bought a new car.", ur: "اس نے نئی گاڑی خریدی۔", tense: "past" }, { en: "The teacher teaches us.", ur: "استاد ہمیں پڑھاتے ہیں۔", tense: "present" }, { en: "She will clean the room.", ur: "وہ کمرہ صاف کرے گی۔", tense: "future" } ],
+            [ { en: "You wrote a letter.", ur: "تم نے خط لکھا۔", tense: "past" }, { en: "I wake up early.", ur: "میں جلدی اٹھتا ہوں۔", tense: "present" }, { en: "We will win the match.", ur: "ہم میچ جیتیں گے۔", tense: "future" } ],
+            [ { en: "They watched a movie.", ur: "انہوں نے فلم دیکھی۔", tense: "past" }, { en: "A fish swims in water.", ur: "مچھلی پانی میں تیرتی ہے۔", tense: "present" }, { en: "He will visit Karachi.", ur: "وہ کراچی کا دورہ کرے گا۔", tense: "future" } ],
+            [ { en: "Ali helped his friend.", ur: "علی نے اپنے دوست کی مدد کی۔", tense: "past" }, { en: "We respect our elders.", ur: "ہم اپنے بڑوں کا احترام کرتے ہیں۔", tense: "present" }, { en: "They will learn English.", ur: "وہ انگریزی سیکھیں گے۔", tense: "future" } ],
+            // Level 11-15
+            [ { en: "The baby cried loudly.", ur: "بچہ زور سے رویا۔", tense: "past" }, { en: "My father reads newspaper.", ur: "میرے والد اخبار پڑھتے ہیں۔", tense: "present" }, { en: "You will get a prize.", ur: "تمہیں انعام ملے گا۔", tense: "future" } ],
+            [ { en: "Sana made tea.", ur: "ثنا نے چائے بنائی۔", tense: "past" }, { en: "He works in a factory.", ur: "وہ ایک فیکٹری میں کام کرتا ہے۔", tense: "present" }, { en: "I will complete my homework.", ur: "میں اپنا ہوم ورک مکمل کروں گا۔", tense: "future" } ],
+            [ { en: "The train arrived late.", ur: "ٹرین دیر سے پہنچی۔", tense: "past" }, { en: "She speaks the truth.", ur: "وہ سچ بولتی ہے۔", tense: "present" }, { en: "We will celebrate the party.", ur: "ہم پارٹی منائیں گے۔", tense: "future" } ],
+            [ { en: "I completed my homework.", ur: "میں نے اپنا ہوم ورک مکمل کیا۔", tense: "past" }, { en: "A doctor treats patients.", ur: "ڈاکٹر مریضوں کا علاج کرتا ہے۔", tense: "present" }, { en: "They will build a new house.", ur: "وہ نیا گھر بنائیں گے۔", tense: "future" } ],
+            [ { en: "We celebrated the party.", ur: "ہم نے پارٹی منائی۔", tense: "past" }, { en: "The moon shines at night.", ur: "چاند رات کو چمکتا ہے۔", tense: "present" }, { en: "He will repair the computer.", ur: "وہ کمپیوٹر ٹھیک کرے گا۔", tense: "future" } ],
+            // Level 16-20
+            [ { en: "The lion roared.", ur: "شیر نے دھاڑا۔", tense: "past" }, { en: "The stars twinkle in the sky.", ur: "آسمان پر ستارے ٹمٹماتے ہیں۔", tense: "present" }, { en: "She will join the army.", ur: "وہ فوج میں شامل ہو گی۔", tense: "future" } ],
+            [ { en: "He drove the car carefully.", ur: "اس نے احتیاط سے گاڑی چلائی۔", tense: "past" }, { en: "He drives the car carefully.", ur: "وہ احتیاط سے گاڑی چلاتا ہے۔", tense: "present" }, { en: "We will travel by plane.", ur: "ہم ہوائی جہاز سے سفر کریں گے۔", tense: "future" } ],
+            [ { en: "I called you yesterday.", ur: "میں نے تمہیں کل فون کیا تھا۔", tense: "past" }, { en: "Muslims pray five times a day.", ur: "مسلمان دن میں پانچ وقت نماز پڑھتے ہیں۔", tense: "present" }, { en: "The gardener will water the plants.", ur: "مالی پودوں کو پانی دے گا۔", tense: "future" } ],
+            [ { en: "She helped her mother.", ur: "اس نے اپنی والدہ کی مدد کی۔", tense: "past" }, { en: "A baker bakes cakes.", ur: "بیکر کیک بناتا ہے۔", tense: "present" }, { en: "He will tell a story.", ur: "وہ ایک کہانی سنائے گا۔", tense: "future" } ],
+            [ { en: "The shop opened at 9 AM.", ur: "دکان صبح 9 بجے کھلی۔", tense: "past" }, { en: "The river flows towards the sea.", ur: "دریا سمندر کی طرف بہتا ہے۔", tense: "present" }, { en: "The children will play outside.", ur: "بچے باہر کھیلیں گے۔", tense: "future" } ],
+            // Level 21-25
+            [ { en: "The postman delivered letters.", ur: "ڈاکیے نے خطوط پہنچائے۔", tense: "past" }, { en: "They live in a big city.", ur: "وہ ایک بڑے شہر میں رہتے ہیں۔", tense: "present" }, { en: "She will receive a gift.", ur: "اسے ایک تحفہ ملے گا۔", tense: "future" } ],
+            [ { en: "The team won the match.", ur: "ٹیم نے میچ جیتا۔", tense: "past" }, { en: "He knows the answer.", ur: "وہ جواب جانتا ہے۔", tense: "present" }, { en: "We will visit the museum.", ur: "ہم عجائب گھر کا دورہ کریں گے۔", tense: "future" } ],
+            [ { en: "We visited the museum.", ur: "ہم نے عجائب گھر کا دورہ کیا۔", tense: "past" }, { en: "He feels happy.", ur: "وہ خوشی محسوس کرتا ہے۔", tense: "present" }, { en: "They will plant a tree.", ur: "وہ ایک درخت لگائیں گے۔", tense: "future" } ],
+            [ { en: "He told a story.", ur: "اس نے ایک کہانی سنائی۔", tense: "past" }, { en: "She looks beautiful.", ur: "وہ خوبصورت نظر آتی ہے۔", tense: "present" }, { en: "I will wait for you.", ur: "میں تمہارا انتظار کروں گا۔", tense: "future" } ],
+            [ { en: "They planted a tree.", ur: "انہوں نے ایک درخت لگایا۔", tense: "past" }, { en: "It snows in winter.", ur: "موسم سرما میں برف باری ہوتی ہے۔", tense: "present" }, { en: "He will pay the bill.", ur: "وہ بل ادا کرے گا۔", tense: "future" } ],
+            // Level 26-30 (Harder)
+            [ { en: "The result was announced yesterday.", ur: "نتیجے کا اعلان کل کیا گیا تھا۔", tense: "past" }, { en: "Honesty is the best policy.", ur: "ایمانداری بہترین حکمت عملی ہے۔", tense: "present" }, { en: "The result will be announced tomorrow.", ur: "نتیجے کا اعلان کل کیا جائے گا۔", tense: "future" } ],
+            [ { en: "She received a gift.", ur: "اسے ایک تحفہ ملا۔", tense: "past" }, { en: "A good student works hard.", ur: "ایک اچھا طالب علم محنت کرتا ہے۔", tense: "present" }, { en: "A good student will work hard.", ur: "ایک اچھا طالب علم محنت کرے گا۔", tense: "future" } ],
+            [ { en: "He paid the bill.", ur: "اس نے بل ادا کیا۔", tense: "past" }, { en: "The patient feels better.", ur: "مریض بہتر محسوس کرتا ہے۔", tense: "present" }, { en: "The patient will feel better.", ur: "مریض بہتر محسوس کرے گا۔", tense: "future" } ],
+            [ { en: "I waited for you.", ur: "میں نے تمہارا انتظار کیا۔", tense: "past" }, { en: "Water boils at 100 degrees.", ur: "پانی 100 ڈگری پر ابلتا ہے۔", tense: "present" }, { en: "The sun will set soon.", ur: "سورج جلد غروب ہو جائے گا۔", tense: "future" } ],
+            [ { en: "The guest arrived on time.", ur: "مہمان وقت پر پہنچے۔", tense: "past" }, { en: "The early bird catches the worm.", ur: "جلدی اٹھنے والا کامیاب ہوتا ہے۔", tense: "present" }, { en: "The meeting will start soon.", ur: "میٹنگ جلد شروع ہو جائے گی۔", tense: "future" } ]
+        ];
+        
+        // JavaScript logic remains the same
+        const levels = Array.from({ length: 30 }, (_, i) => ({ level: i + 1, requiredScore: Math.floor(i / 5) + 3 }));
+
+        let playerData = {}, currentLevelIndex = 0, score = 0;
+        let tenseSequence = ['past', 'present', 'future'];
+        let sequenceIndex = 0;
+        let currentCorrectSentence = {};
+
+        const allScreens = document.querySelectorAll('.screen');
+        const loginScreen = document.getElementById('login-screen');
+        const gameContainer = document.getElementById('game-container');
+        const levelCompleteModal = document.getElementById('level-complete-modal');
+        const loginForm = document.getElementById('login-form');
+        const answerInput = document.getElementById('answer-input');
+        const checkBtn = document.getElementById('check-btn');
+        const quitBtn = document.getElementById('quit-btn');
+        
+        const switchScreen = (screen) => {
+            allScreens.forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        };
+        const cleanText = (text) => text.trim().toLowerCase().replace(/\.$/, '');
+
+        const checkAnswer = () => {
+            const userAnswer = cleanText(answerInput.value);
+            const correctAnswer = cleanText(currentCorrectSentence.en);
+            const messageEl = document.getElementById('message');
+            
+            if (userAnswer === correctAnswer) {
+                score++;
+                messageEl.textContent = 'Correct! 🎉';
+                messageEl.style.color = 'var(--success-color)';
+                updateProgress();
+                
+                const cards = document.querySelectorAll('.sentence-card');
+                cards.forEach(card => {
+                    if (cleanText(card.dataset.text) === correctAnswer) card.classList.add('correct-card');
+                });
+
+                if (score >= levels[currentLevelIndex].requiredScore) {
+                    setTimeout(showLevelComplete, 1500);
+                } else {
+                    setTimeout(nextQuestion, 1500);
+                }
+            } else {
+                messageEl.textContent = 'That\'s not right. Try again! 🤔';
+                messageEl.style.color = 'var(--danger-color)';
+                answerInput.classList.add('incorrect-shake');
+                setTimeout(() => answerInput.classList.remove('incorrect-shake'), 500);
+            }
+        };
+
+        const nextQuestion = () => {
+            document.getElementById('message').textContent = '';
+            answerInput.value = '';
+            answerInput.focus();
+            
+            const tenseToAsk = tenseSequence[sequenceIndex];
+            const levelBank = questionBank[currentLevelIndex];
+            
+            const correctOptions = levelBank.filter(q => q.tense === tenseToAsk);
+            currentCorrectSentence = correctOptions[Math.floor(Math.random() * correctOptions.length)];
+            
+            const incorrectOptions = levelBank.filter(q => q.tense !== tenseToAsk);
+            const shuffledIncorrect = incorrectOptions.sort(() => 0.5 - Math.random());
+            
+            const roundSentences = [currentCorrectSentence, shuffledIncorrect[0], shuffledIncorrect[1]].sort(() => 0.5 - Math.random());
+            
+            const sentenceContainer = document.getElementById('sentence-container');
+            sentenceContainer.innerHTML = '';
+            roundSentences.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'sentence-card';
+                card.dataset.text = s.en;
+                card.innerHTML = `<div class="english-text">${s.en}</div><div class="urdu-text">${s.ur}</div>`;
+                sentenceContainer.appendChild(card);
+            });
+            
+            document.getElementById('instruction').innerHTML = `Find the <strong>${tenseToAsk.toUpperCase()} TENSE</strong> sentence and type it below.`;
+            sequenceIndex = (sequenceIndex + 1) % tenseSequence.length;
+        };
+
+        const startLevel = () => {
+            score = 0;
+            sequenceIndex = 0;
+            document.getElementById('player-name-display').textContent = playerData.name;
+            document.getElementById('level-display').textContent = levels[currentLevelIndex].level;
+            updateProgress();
+            nextQuestion();
+        };
+
+        const startGame = () => {
+            switchScreen(gameContainer);
+            startLevel();
+        };
+        
+        const showLevelComplete = () => {
+            const levelNum = levels[currentLevelIndex].level;
+            document.getElementById('level-complete-title').textContent = `🎉 Level ${levelNum} Complete! 🎉`;
+            
+            currentLevelIndex++;
+
+            if (currentLevelIndex >= levels.length) {
+                document.getElementById('level-complete-message').textContent = "Congratulations! You are a Tense Master!";
+                document.getElementById('next-level-btn').textContent = "Play Again From Start";
+                currentLevelIndex = 0;
+            } else {
+                const nextLevelNum = levels[currentLevelIndex].level;
+                document.getElementById('level-complete-message').textContent = `Excellent work! Get ready for Level ${nextLevelNum}.`;
+                document.getElementById('next-level-btn').textContent = `Start Level ${nextLevelNum}`;
+            }
+            switchScreen(levelCompleteModal);
+        };
+
+        const updateProgress = () => {
+            const requiredScore = levels[currentLevelIndex].requiredScore;
+            document.getElementById('progress-bar').style.width = `${(score / requiredScore) * 100}%`;
+        };
+
+        window.onload = () => {
+            switchScreen(loginScreen);
+        };
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const pClass = document.getElementById('class').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            if (!name || !pClass || !phone || !/^\d{11}$/.test(phone)) {
+                document.getElementById('error-message').textContent = 'Please fill all fields correctly.'; return;
+            }
+            playerData = { name, class: pClass, phone };
+            currentLevelIndex = 0;
+            startGame();
+        });
+
+        quitBtn.addEventListener('click', () => {
+            if (confirm("Are you sure you want to quit?")) {
+                location.reload();
+            }
+        });
+
+        checkBtn.addEventListener('click', checkAnswer);
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkBtn.click();
+        });
+        
+        document.getElementById('next-level-btn').addEventListener('click', startGame);
+
+    </script>
+
+</body>
+</html>
